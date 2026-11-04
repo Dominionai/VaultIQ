@@ -68,8 +68,14 @@ def seed_users(db, password: str, *, reset_passwords: bool = False) -> dict[str,
     return users
 
 
-def seed_documents(db, uploader: User) -> int:
-    """Store and index each sample document that is not already present."""
+def seed_documents(db, uploader: User, *, reindex: bool = False) -> int:
+    """Store and index each sample document that is not already present.
+
+    "Present" is decided from Postgres, which cannot tell whether the vectors
+    still exist in Qdrant (for example after its volume was deleted). Pass
+    reindex=True to rebuild the vectors of documents that are already there.
+    Returns how many documents were indexed or re-indexed.
+    """
 
     storage = get_storage()
     embedder = get_embedder()
@@ -90,26 +96,29 @@ def seed_documents(db, uploader: User) -> int:
             )
         ).scalar_one_or_none()
 
-        if existing is not None:
+        if existing is not None and not reindex:
             logger.info("Document %s already indexed", item.filename)
             continue
 
-        mime_type = MIME_TYPES.get(item.path.suffix.lower(), "text/plain")
-        key = f"seed/{item.category.value}/{content_hash[:12]}-{item.filename}"
-        storage.save(key, data, mime_type)
+        if existing is not None:
+            document = existing
+        else:
+            mime_type = MIME_TYPES.get(item.path.suffix.lower(), "text/plain")
+            key = f"seed/{item.category.value}/{content_hash[:12]}-{item.filename}"
+            storage.save(key, data, mime_type)
 
-        document = Document(
-            title=item.title,
-            category=item.category.value,
-            storage_key=key,
-            original_filename=item.filename,
-            mime_type=mime_type,
-            file_size_bytes=len(data),
-            uploaded_by_id=uploader.id,
-            content_hash=content_hash,
-        )
-        db.add(document)
-        db.commit()
+            document = Document(
+                title=item.title,
+                category=item.category.value,
+                storage_key=key,
+                original_filename=item.filename,
+                mime_type=mime_type,
+                file_size_bytes=len(data),
+                uploaded_by_id=uploader.id,
+                content_hash=content_hash,
+            )
+            db.add(document)
+            db.commit()
 
         ingest_document(
             db,
@@ -152,6 +161,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Seed demo users and sample documents.")
     parser.add_argument("--users-only", action="store_true", help="skip document indexing")
     parser.add_argument(
+        "--reindex",
+        action="store_true",
+        help="rebuild the search index for sample documents that already exist",
+    )
+    parser.add_argument(
         "--reset-passwords",
         action="store_true",
         help="set the demo password on demo users that already exist",
@@ -170,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
         users = seed_users(db, password, reset_passwords=args.reset_passwords)
 
         if not args.users_only:
-            added = seed_documents(db, users[UserRole.EXECUTIVE.value])
+            added = seed_documents(db, users[UserRole.EXECUTIVE.value], reindex=args.reindex)
 
             # Cached answers may predate these documents.
             if added:
