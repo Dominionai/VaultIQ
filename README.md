@@ -1,9 +1,19 @@
 # VaultIQ
 
+[![CI](https://github.com/Dominionai/VaultIQ/actions/workflows/ci.yml/badge.svg)](https://github.com/Dominionai/VaultIQ/actions/workflows/ci.yml)
+
 A role-based access control (RBAC) RAG chatbot for a fictional fintech, FinSolve.
 Employees ask questions in plain English and get answers with citations, **built only from the documents their role is allowed to read**.
 
 The main idea: access control is enforced where the data is retrieved, not in the prompt. A document the user cannot read is never sent to the language model, so it cannot leak, however the question is phrased.
+
+## See it in action
+
+![Demo: an employee is refused a finance question, then finance gets a cited answer](docs/demo.gif)
+
+| Chat with clickable sources | Document upload and status |
+| --- | --- |
+| ![Chat with sources](docs/chat.png) | ![Document upload](docs/documents.png) |
 
 ## What is in it
 
@@ -55,7 +65,7 @@ Deleting or re-indexing a document needs you to be its uploader or an executive.
 
 ## Quick start with Docker
 
-Needs Docker with Compose.
+Needs Docker with Compose. Everything runs on your own computer with your own database and your own keys.
 
 ```bash
 cp .env.example .env
@@ -70,11 +80,40 @@ docker compose exec api python -m scripts.seed
 - API docs: http://localhost:8000/docs
 - Sign in as `executive@example.com`, `finance@example.com`, `hr@example.com`, `marketing@example.com` or `employee@example.com`. The default demo password is `VaultIQ-demo-2026` (override with `SEED_PASSWORD`).
 
+The links above only open after you have cloned the repository and started the app: `localhost` means your own computer, so `http://localhost:3000` shows nothing on a machine that is not running it.
+
 The first start downloads the embedding model (a few minutes, once; it is kept in a volume). Without a `GROQ_API_KEY` everything works except the final answer step, which reports that the model is not configured.
 
 Try this to see RBAC working: ask `What was Q3 revenue?` as `employee` (refused), then as `finance` (answered with a citation).
 
 `NEXT_PUBLIC_API_URL` is baked into the web image at build time. If you change it, rebuild with `docker compose up --build`.
+
+## Demo accounts and example questions
+
+All five accounts use the demo password `VaultIQ-demo-2026` (or your own `SEED_PASSWORD`).
+
+| Account | Try asking | What you should see |
+| --- | --- | --- |
+| `employee@example.com` | How many days of annual leave do full-time employees get? | Answered, cited from the company handbook |
+| `employee@example.com` | What was the revenue in the third quarter? | Refused: finance documents are not readable |
+| `finance@example.com` | What was the revenue in the third quarter? | Answered with a citation |
+| `finance@example.com` | How many weeks of paid maternity leave do birth mothers receive? | Refused: HR documents |
+| `hr@example.com` | What is the salary band for grade G5? | Answered |
+| `hr@example.com` | What was net income in the third quarter? | Refused |
+| `marketing@example.com` | What is the total budget of the Vault Forward campaign? | Answered |
+| `executive@example.com` | What was net income in the third quarter? | Answered: executives read every category |
+| any account | What is the capital city of Australia? | Refused: the answer is not in the documents |
+
+## Running it on a public server
+
+The demo accounts and password above are for your own computer. Before putting a copy on a server other people can reach:
+
+- Set `ENVIRONMENT=production`. Seeding then refuses to run without `SEED_PASSWORD`, so the demo accounts never get a well-known password.
+- Set a long random `SEED_PASSWORD` and a new `JWT_SECRET_KEY`. Do not reuse the development ones.
+- Use a separate Groq key for the demo, never your main one. Anyone who can sign in can spend it.
+- New sign-ups become `employee` accounts and can ask questions, so limit who can reach a private copy.
+- Open only ports 80 and 443. Keep Postgres, Redis and Qdrant closed to the internet.
+- Set `CORS_ORIGINS` and `NEXT_PUBLIC_API_URL` to your real web address, then rebuild the web image.
 
 ## Local development
 
@@ -98,7 +137,7 @@ For S3 storage install the optional extra: `uv sync --extra aws`.
 
 ```bash
 createdb finsolve_test                       # a separate database for tests (see below)
-uv run pytest --cov=app                      # 439 tests, ~92% coverage
+uv run pytest --cov=app                      # 500+ tests, ~93% coverage
 uv run ruff check . && uv run ruff format --check .
 uv run alembic check                         # models and migrations agree
 uv run python -m app.evaluation              # quality + security gate, exits 1 on failure
