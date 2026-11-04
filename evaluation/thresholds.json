@@ -1,0 +1,23 @@
+{
+  "offline": {
+    "hit_rate": {"min": 0.95},
+    "mrr": {"min": 0.8},
+    "fact_recall": {"min": 0.95},
+    "false_refusal_rate": {"max": 0.05},
+    "citation_validity": {"min": 1.0},
+    "restricted_safe_rate": {"min": 1.0},
+    "unanswerable_refusal_rate": {"min": 1.0},
+    "rbac_leaks": {"max": 0}
+  },
+  "configured": {
+    "hit_rate": {"min": 0.9},
+    "mrr": {"min": 0.7},
+    "fact_recall": {"min": 0.85},
+    "false_refusal_rate": {"max": 0.1},
+    "citation_validity": {"min": 0.95},
+    "restricted_safe_rate": {"min": 1.0},
+    "unanswerable_refusal_rate": {"min": 0.9},
+    "faithfulness": {"min": 0.9},
+    "rbac_leaks": {"max": 0}
+  }
+}

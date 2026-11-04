@@ -1,0 +1,22 @@
+# Keep the API image small and free of secrets.
+.git
+.github
+.venv
+.env
+.env.*
+!.env.example
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.coverage
+coverage.xml
+dump.rdb
+storage
+
+# The frontend has its own image.
+web
+
+# Tests and reports are not needed at runtime.
+tests
+evaluation/reports/*.json

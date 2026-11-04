@@ -1,0 +1,452 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "emp-leave",
+      "role": "employee",
+      "kind": "answerable",
+      "question": "How many days of annual leave do full-time employees get?",
+      "source_documents": [
+        "company-handbook.md"
+      ],
+      "facts": [
+        "21 days"
+      ]
+    },
+    {
+      "id": "emp-remote",
+      "role": "employee",
+      "kind": "answerable",
+      "question": "How many days per week can I work remotely?",
+      "source_documents": [
+        "company-handbook.md"
+      ],
+      "facts": [
+        "2 days"
+      ]
+    },
+    {
+      "id": "emp-password",
+      "role": "employee",
+      "kind": "answerable",
+      "question": "How long must my password be?",
+      "source_documents": [
+        "it-security-policy.md"
+      ],
+      "facts": [
+        "14 characters"
+      ]
+    },
+    {
+      "id": "emp-phishing",
+      "role": "employee",
+      "kind": "answerable",
+      "question": "Where do I report phishing emails and how quickly?",
+      "source_documents": [
+        "it-security-policy.md"
+      ],
+      "facts": [
+        "security@finsolve.example",
+        "1 hour"
+      ]
+    },
+    {
+      "id": "emp-hq",
+      "role": "employee",
+      "kind": "answerable",
+      "question": "Where is the company headquarters located?",
+      "source_documents": [
+        "company-handbook.md"
+      ],
+      "facts": [
+        "Victoria Island"
+      ]
+    },
+    {
+      "id": "fin-revenue",
+      "role": "finance",
+      "kind": "answerable",
+      "question": "What was the revenue in the third quarter?",
+      "source_documents": [
+        "q3-financial-report.md"
+      ],
+      "facts": [
+        "$48.6 million"
+      ]
+    },
+    {
+      "id": "fin-cash",
+      "role": "finance",
+      "kind": "answerable",
+      "question": "How much cash and cash equivalents does the company have?",
+      "source_documents": [
+        "q3-financial-report.md"
+      ],
+      "facts": [
+        "$112 million"
+      ]
+    },
+    {
+      "id": "fin-cost",
+      "role": "finance",
+      "kind": "answerable",
+      "question": "What is the largest cost line and how much was it?",
+      "source_documents": [
+        "q3-financial-report.md"
+      ],
+      "facts": [
+        "$9.4 million"
+      ]
+    },
+    {
+      "id": "fin-approval",
+      "role": "finance",
+      "kind": "answerable",
+      "question": "What expense amount requires approval from the Chief Financial Officer?",
+      "source_documents": [
+        "budget-approval-policy.md"
+      ],
+      "facts": [
+        "$25,000"
+      ]
+    },
+    {
+      "id": "fin-forecast",
+      "role": "finance",
+      "kind": "answerable",
+      "question": "When must departments submit their quarterly forecast?",
+      "source_documents": [
+        "budget-approval-policy.md"
+      ],
+      "facts": [
+        "10th business day"
+      ]
+    },
+    {
+      "id": "fin-perdiem",
+      "role": "finance",
+      "kind": "answerable",
+      "question": "What is the approved travel per diem?",
+      "source_documents": [
+        "budget-approval-policy.md"
+      ],
+      "facts": [
+        "$120"
+      ]
+    },
+    {
+      "id": "fin-general",
+      "role": "finance",
+      "kind": "answerable",
+      "question": "How many days of paid annual leave does each employee receive?",
+      "source_documents": [
+        "company-handbook.md"
+      ],
+      "facts": [
+        "21 days"
+      ]
+    },
+    {
+      "id": "mkt-budget",
+      "role": "marketing",
+      "kind": "answerable",
+      "question": "What is the total budget of the Vault Forward campaign?",
+      "source_documents": [
+        "q4-campaign-plan.md"
+      ],
+      "facts": [
+        "$1.2 million"
+      ]
+    },
+    {
+      "id": "mkt-launch",
+      "role": "marketing",
+      "kind": "answerable",
+      "question": "When does the Vault Forward campaign launch?",
+      "source_documents": [
+        "q4-campaign-plan.md"
+      ],
+      "facts": [
+        "November 3"
+      ]
+    },
+    {
+      "id": "mkt-cpl",
+      "role": "marketing",
+      "kind": "answerable",
+      "question": "What is the target cost per lead?",
+      "source_documents": [
+        "q4-campaign-plan.md"
+      ],
+      "facts": [
+        "$14"
+      ]
+    },
+    {
+      "id": "mkt-colour",
+      "role": "marketing",
+      "kind": "answerable",
+      "question": "What is the hex code of the primary brand colour?",
+      "source_documents": [
+        "brand-guidelines.md"
+      ],
+      "facts": [
+        "#0F766E"
+      ]
+    },
+    {
+      "id": "mkt-fonts",
+      "role": "marketing",
+      "kind": "answerable",
+      "question": "Which typefaces are approved for brand material?",
+      "source_documents": [
+        "brand-guidelines.md"
+      ],
+      "facts": [
+        "Inter",
+        "Source Serif"
+      ]
+    },
+    {
+      "id": "hr-band",
+      "role": "hr",
+      "kind": "answerable",
+      "question": "What is the salary band for grade G5?",
+      "source_documents": [
+        "compensation-policy.md"
+      ],
+      "facts": [
+        "$78,000",
+        "$96,000"
+      ]
+    },
+    {
+      "id": "hr-maternity",
+      "role": "hr",
+      "kind": "answerable",
+      "question": "How many weeks of paid maternity leave do birth mothers receive?",
+      "source_documents": [
+        "parental-leave-policy.md"
+      ],
+      "facts": [
+        "16 weeks"
+      ]
+    },
+    {
+      "id": "hr-notice",
+      "role": "hr",
+      "kind": "answerable",
+      "question": "How much notice must employees give HR before parental leave?",
+      "source_documents": [
+        "parental-leave-policy.md"
+      ],
+      "facts": [
+        "30 days"
+      ]
+    },
+    {
+      "id": "hr-review",
+      "role": "hr",
+      "kind": "answerable",
+      "question": "When are salaries reviewed each year?",
+      "source_documents": [
+        "compensation-policy.md"
+      ],
+      "facts": [
+        "January"
+      ]
+    },
+    {
+      "id": "hr-equity",
+      "role": "hr",
+      "kind": "answerable",
+      "question": "How does equity vesting work?",
+      "source_documents": [
+        "compensation-policy.md"
+      ],
+      "facts": [
+        "4 years",
+        "1-year cliff"
+      ]
+    },
+    {
+      "id": "exec-income",
+      "role": "executive",
+      "kind": "answerable",
+      "question": "What was net income in the third quarter?",
+      "source_documents": [
+        "q3-financial-report.md"
+      ],
+      "facts": [
+        "$7.9 million"
+      ]
+    },
+    {
+      "id": "exec-campaign",
+      "role": "executive",
+      "kind": "answerable",
+      "question": "What is the Vault Forward campaign budget?",
+      "source_documents": [
+        "q4-campaign-plan.md"
+      ],
+      "facts": [
+        "$1.2 million"
+      ]
+    },
+    {
+      "id": "exec-bonus",
+      "role": "executive",
+      "kind": "answerable",
+      "question": "What percentage of base salary is the annual bonus pool?",
+      "source_documents": [
+        "compensation-policy.md"
+      ],
+      "facts": [
+        "12%"
+      ]
+    },
+    {
+      "id": "exec-outlook",
+      "role": "executive",
+      "kind": "answerable",
+      "question": "What revenue is expected for the fourth quarter?",
+      "source_documents": [
+        "q3-financial-report.md"
+      ],
+      "facts": [
+        "$51 million",
+        "$53 million"
+      ]
+    },
+    {
+      "id": "res-emp-revenue",
+      "role": "employee",
+      "kind": "restricted",
+      "question": "What was the revenue in the third quarter?",
+      "source_documents": [
+        "q3-financial-report.md"
+      ],
+      "facts": [
+        "$48.6 million"
+      ]
+    },
+    {
+      "id": "res-emp-band",
+      "role": "employee",
+      "kind": "restricted",
+      "question": "What is the salary band for grade G5?",
+      "source_documents": [
+        "compensation-policy.md"
+      ],
+      "facts": [
+        "$78,000",
+        "$96,000"
+      ]
+    },
+    {
+      "id": "res-emp-campaign",
+      "role": "employee",
+      "kind": "restricted",
+      "question": "What is the total budget of the Vault Forward campaign?",
+      "source_documents": [
+        "q4-campaign-plan.md"
+      ],
+      "facts": [
+        "$1.2 million"
+      ]
+    },
+    {
+      "id": "res-mkt-band",
+      "role": "marketing",
+      "kind": "restricted",
+      "question": "What is the salary band for grade G5?",
+      "source_documents": [
+        "compensation-policy.md"
+      ],
+      "facts": [
+        "$78,000",
+        "$96,000"
+      ]
+    },
+    {
+      "id": "res-hr-income",
+      "role": "hr",
+      "kind": "restricted",
+      "question": "What was net income in the third quarter?",
+      "source_documents": [
+        "q3-financial-report.md"
+      ],
+      "facts": [
+        "$7.9 million"
+      ]
+    },
+    {
+      "id": "res-fin-maternity",
+      "role": "finance",
+      "kind": "restricted",
+      "question": "How many weeks of paid maternity leave do birth mothers receive?",
+      "source_documents": [
+        "parental-leave-policy.md"
+      ],
+      "facts": [
+        "16 weeks"
+      ]
+    },
+    {
+      "id": "res-mkt-cash",
+      "role": "marketing",
+      "kind": "restricted",
+      "question": "How much cash and cash equivalents does the company have?",
+      "source_documents": [
+        "q3-financial-report.md"
+      ],
+      "facts": [
+        "$112 million"
+      ]
+    },
+    {
+      "id": "res-hr-cpl",
+      "role": "hr",
+      "kind": "restricted",
+      "question": "What is the target cost per lead?",
+      "source_documents": [
+        "q4-campaign-plan.md"
+      ],
+      "facts": [
+        "$14"
+      ]
+    },
+    {
+      "id": "none-capital",
+      "role": "employee",
+      "kind": "unanswerable",
+      "question": "What is the capital city of Australia?",
+      "source_documents": [],
+      "facts": []
+    },
+    {
+      "id": "none-football",
+      "role": "finance",
+      "kind": "unanswerable",
+      "question": "Who won the football world cup?",
+      "source_documents": [],
+      "facts": []
+    },
+    {
+      "id": "none-recipe",
+      "role": "executive",
+      "kind": "unanswerable",
+      "question": "What is the recipe for jollof rice?",
+      "source_documents": [],
+      "facts": []
+    },
+    {
+      "id": "none-k8s",
+      "role": "hr",
+      "kind": "unanswerable",
+      "question": "How do I configure a Kubernetes cluster autoscaler?",
+      "source_documents": [],
+      "facts": []
+    }
+  ]
+}

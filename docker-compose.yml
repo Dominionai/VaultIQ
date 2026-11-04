@@ -1,0 +1,145 @@
+# VaultIQ: the whole stack.
+#
+#   cp .env.example .env        (then set JWT_SECRET_KEY and, optionally, GROQ_API_KEY)
+#   docker compose up --build
+#   docker compose exec api python -m scripts.seed
+#
+# Web: http://localhost:3000    API docs: http://localhost:8000/docs
+#
+# Values like ${POSTGRES_PASSWORD:-...} come from your .env file; the part
+# after ":-" is the default when the variable is not set.
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: finsolve-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: finsolve
+      POSTGRES_USER: finsolve
+      # The default is for local development only. Set a real one anywhere else.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finsolve_dev_password}
+    ports:
+      # Bound to 127.0.0.1 so other machines on your network cannot reach it.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # pg_isready asks Postgres if it accepts connections
+      test: ["CMD-SHELL", "pg_isready -U finsolve -d finsolve"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis: rate limiting, logout (token denylist) and the answer cache
+  redis:
+    image: redis:7-alpine
+    container_name: finsolve-redis
+    restart: unless-stopped
+    # appendonly keeps the denylist across restarts; maxmemory stops the
+    # cache from growing without limit (least recently used keys go first).
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "volatile-lru"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Qdrant: the vector database that stores document chunks for search
+  qdrant:
+    # Keep this in step with the qdrant-client version in pyproject.toml
+    # (the client warns when server and client are more than one minor version apart).
+    image: qdrant/qdrant:v1.20.0
+    container_name: finsolve-qdrant
+    restart: unless-stopped
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      # The image has no curl, so test that the port accepts connections.
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333'"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # The FastAPI backend. Applies database migrations, then starts the server.
+  api:
+    build:
+      context: .
+      args:
+        # Set to "--extra aws" in .env when STORAGE_BACKEND=s3.
+        UV_EXTRAS: ${UV_EXTRAS:-}
+    container_name: finsolve-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Inside Docker the services are reached by name, not localhost.
+      DATABASE_URL: postgresql+psycopg://finsolve:${POSTGRES_PASSWORD:-finsolve_dev_password}@postgres:5432/finsolve
+      REDIS_URL: redis://redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-vaultiq_chunks}
+      # The "?" makes Compose stop with a clear message if this is missing.
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env (python -c "import secrets; print(secrets.token_urlsafe(48))")}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      RATE_LIMIT_LOGIN_PER_MINUTE: ${RATE_LIMIT_LOGIN_PER_MINUTE:-10}
+      RATE_LIMIT_CHAT_PER_MINUTE: ${RATE_LIMIT_CHAT_PER_MINUTE:-20}
+      ANSWER_CACHE_TTL_SECONDS: ${ANSWER_CACHE_TTL_SECONDS:-300}
+      EMBEDDING_BACKEND: ${EMBEDDING_BACKEND:-fastembed}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+      EMBEDDING_DIMENSION: ${EMBEDDING_DIMENSION:-384}
+      RETRIEVAL_MIN_SCORE: ${RETRIEVAL_MIN_SCORE:-0.25}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      # No colon on purpose: set it to blank in .env to switch it off for non-reasoning models.
+      GROQ_REASONING_EFFORT: ${GROQ_REASONING_EFFORT-low}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+      STORAGE_LOCAL_DIR: /app/storage
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      # Uploaded files and the downloaded embedding model survive restarts.
+      - api_storage:/app/storage
+      - model_cache:/models
+
+  # The Next.js frontend.
+  web:
+    build:
+      context: ./web
+      args:
+        # Baked into the JavaScript at build time and used by the browser,
+        # so it must be an address the browser can reach.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    container_name: finsolve-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+# Named volumes: Docker creates and manages them so data survives restarts
+volumes:
+  postgres_data:
+  redis_data:
+  qdrant_data:
+  api_storage:
+  model_cache:
