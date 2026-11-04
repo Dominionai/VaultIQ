@@ -11,7 +11,7 @@ wheels/
 .env
 dump.rdb
 
-storage/
+/storage/
 .pytest_cache/
 .ruff_cache/
 .coverage
